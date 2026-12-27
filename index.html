@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>なでる 夏すべて イーサン・フローム</title>
+<style>
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+body { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+#canvas {
+  position: fixed; left: 0; top: 0; width: 256px; height: 224px; display: block; border: 0; outline: 0;
+  touch-action: none; transform-origin: 0 0; transform: var(--place, none);
+  image-rendering: crisp-edges; image-rendering: pixelated;
+}
+</style>
+</head>
+<body>
+<canvas id="canvas" oncontextmenu="event.preventDefault()"></canvas>
+<script>
+// The canvas is the game's 256 x 224 picture. As in the game's own window, it is shown as large
+// as the browser's window allows in whole pixels of the screen, in the middle, with black around.
+// A transform places it: the browser rounds sizes and positions in the layout, but not these.
+var canvas = document.getElementById("canvas");
+function fit() {
+  var r = window.devicePixelRatio || 1, w = innerWidth * r, h = innerHeight * r;
+  var k = Math.min(w / 256, h / 224);
+  if (k >= 1) k = Math.floor(k);
+  document.documentElement.style.setProperty("--place", "translate(" + Math.floor((w - 256 * k) / 2) / r +
+    "px, " + Math.floor((h - 224 * k) / 2) / r + "px) scale(" + k / r + ")");
+}
+addEventListener("resize", fit);
+fit();
+// The game hears the mouse only over the canvas. As in its own window, a drag that leaves the
+// picture still moves the pointer, and a button let go off the picture still lets go.
+["mousemove", "mouseup"].forEach(function (type) {
+  addEventListener(type, function (e) {
+    if (e.target !== canvas && (type === "mouseup" || e.buttons)) canvas.dispatchEvent(new MouseEvent(type, e));
+  }, true);
+});
+// Browsers hold back sound until the player presses something. raylib starts its sound on the
+// first click or touch; this lets a key start it too, and asks again on every press, in case the
+// browser refused the first.
+["keydown", "mousedown", "touchend"].forEach(function (type) {
+  addEventListener(type, function (e) {
+    if (e.key !== "Escape" && window.miniaudio && miniaudio.unlock) miniaudio.unlock();
+  }, true);
+});
+var Module = { canvas: canvas };
+</script>
+<script async type="text/javascript" src="index.js"></script>
+</body>
+</html>
